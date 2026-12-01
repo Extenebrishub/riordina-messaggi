@@ -1,0 +1,13 @@
+{
+  "name": "riordina-messaggi",
+  "owner": {
+    "name": "Alessio e Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "riordina-messaggi",
+      "source": "./",
+      "description": "Trattiene i messaggi lunghi e disordinati, fa 2-3 domande su cosa manca e li riscrive in quattro parti: il lavoro, il perché, i paletti, quando è finito."
+    }
+  ]
+}
