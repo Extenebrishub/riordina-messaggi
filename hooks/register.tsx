@@ -2,6 +2,10 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Flow } from '../types'
+import { accesa } from './interruttore'
+
+// Il nome nel file comune degli interruttori (quadro comandi).
+const MOD = 'riordina-messaggi'
 
 const IDLE: Flow = {
   phase: 'idle',
@@ -33,6 +37,23 @@ const NOT_PERSON = new Set([
 ])
 
 const MODEL = 'sonnet'
+
+// Messaggi che arrivano con l'origine della persona ("composer") ma non li ha scritti lei.
+// Nell'app desktop gli avvisi "la sessione ha finito un turno" arrivano come composer
+// e iniziano con <system-reminder>. I messaggi di un'altra chat arrivano come peer
+// (già lasciati passare). La frase "Incarico della Regia" in testa è quella con cui una
+// chat che coordina le altre apre i suoi incarichi: è una riserva, se l'origine si perde.
+const INIZI_NON_PERSONA = [
+  '<system-reminder>',
+  '<cross-session-message',
+  '<side-sessions-event',
+  'Incarico della Regia',
+]
+
+export function nonScrittoDallaPersona(text: string): boolean {
+  const inizio = text.trimStart()
+  return INIZI_NON_PERSONA.some(p => inizio.startsWith(p))
+}
 
 const QUESTIONS_SYSTEM = `Sei un assistente che aiuta a trasformare uno sfogo di pensieri (un messaggio lungo e disordinato, spesso dettato a voce) in una richiesta chiara per Claude Code.
 Leggi il messaggio e individua i 2 o 3 punti mancanti o ambigui più importanti per svolgere bene il lavoro (per esempio: obiettivo vero, cosa non va toccato, come si capisce che è finito, priorità).
@@ -173,6 +194,9 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'riordina' }, async ($, e) => {
+    if (!(await accesa($, MOD))) {
+      return { text: 'Riordina messaggi è spenta dal quadro comandi: riaccendila con /quadro.' }
+    }
     const text = e.args.trim()
     if (text === '') {
       return {
@@ -185,16 +209,28 @@ export const register: Register = (on, options) => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    if (e.command || e.isMeta || NOT_PERSON.has(e.origin?.kind ?? '')) {
+    if (
+      e.command ||
+      e.isMeta ||
+      NOT_PERSON.has(e.origin?.kind ?? '') ||
+      nonScrittoDallaPersona(e.text)
+    ) {
       return next(e)
     }
 
     const now = await read($, flow)
+    const acceso = await accesa($, MOD)
 
     // Fase domande: quello che la persona scrive sono le risposte.
-    if (now.phase === 'questions') {
+    if (now.phase === 'questions' && acceso) {
       void writeBrief($, e.text)
       return { drop: 'Riordino: risposte ricevute, sto riscrivendo il messaggio.' }
+    }
+
+    // Spenta dal quadro comandi: il messaggio passa così com'è, nessuna chiamata al modello.
+    if (!acceso) {
+      if (now.phase !== 'idle') await reset($)
+      return next(e)
     }
 
     // Occupato a chiamare il modello: lascio passare e chiudo il giro.
@@ -214,7 +250,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const f = await read($, flow)
-    if (f.phase === 'idle' || e.props.hasSurvey) {
+    if (f.phase === 'idle' || e.props.hasSurvey || !(await accesa($, MOD))) {
       return next(e)
     }
 

@@ -33,6 +33,11 @@ Nell'app desktop, dove `/plugin` non funziona: clicca **+** accanto alla casella
 - **Lunghezza minima (parole)**: per default 120. Sotto questa soglia i messaggi passano senza fermarsi.
 - Comando `/riordina <testo>` per riordinare anche un messaggio corto.
 - Le domande e la riscrittura usano il modello Sonnet e contano nei consumi della sessione, solo quando premi "Riordinalo".
+- Passano sempre, anche se lunghi, i messaggi che non hai scritto tu: quelli di altre chat o di altre mod, gli avvisi automatici dell'app ("la sessione ha finito un turno") e i messaggi che iniziano con "Incarico della Regia", la frase con cui una chat che coordina le altre apre i suoi incarichi.
+
+## Quadro comandi
+
+La mod si può accendere e spegnere dal pannello della mod [quadro-comandi](https://github.com/Extenebrishub/quadro-comandi) (comando `/quadro`). Lo stato sta nel file comune `~/.claude/mod-italiane/interruttori.json`: se il file manca, la mod è accesa. Spenta, non fa niente: i messaggi lunghi partono così come sono, senza chiamate al modello.
 
 ## Ringraziamenti
 

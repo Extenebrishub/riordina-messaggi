@@ -1,6 +1,6 @@
 {
   "name": "riordina-messaggi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Trattiene i messaggi lunghi e disordinati, fa 2-3 domande su cosa manca e li riscrive in quattro parti: il lavoro, il perché, i paletti, quando è finito.",
   "types": "./types/index.d.ts",
   "userConfig": {
