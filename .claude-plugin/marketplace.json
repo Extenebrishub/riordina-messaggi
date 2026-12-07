@@ -7,6 +7,7 @@
     {
       "name": "riordina-messaggi",
       "source": "./",
+      "version": "0.2.1",
       "description": "Trattiene i messaggi lunghi e disordinati, fa 2-3 domande su cosa manca e li riscrive in quattro parti: il lavoro, il perché, i paletti, quando è finito."
     }
   ]

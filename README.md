@@ -33,7 +33,7 @@ Nell'app desktop, dove `/plugin` non funziona: clicca **+** accanto alla casella
 - **Lunghezza minima (parole)**: per default 120. Sotto questa soglia i messaggi passano senza fermarsi.
 - Comando `/riordina <testo>` per riordinare anche un messaggio corto.
 - Le domande e la riscrittura usano il modello Sonnet e contano nei consumi della sessione, solo quando premi "Riordinalo".
-- Passano sempre, anche se lunghi, i messaggi che non hai scritto tu: quelli di altre chat o di altre mod, gli avvisi automatici dell'app ("la sessione ha finito un turno") e i messaggi che iniziano con "Incarico della Regia", la frase con cui una chat che coordina le altre apre i suoi incarichi.
+- Passano sempre, anche se lunghi, i messaggi che non hai scritto tu: quelli di altre chat o di altre mod, gli avvisi automatici dell'app ("la sessione ha finito un turno"), il primo messaggio di una chat aperta da un'altra chat (quello che l'app fa iniziare con la riga "Background (from the session that started this one)") e i messaggi che iniziano con "Incarico della Regia", la frase con cui una chat che coordina le altre apre i suoi incarichi.
 
 ## Quadro comandi
 

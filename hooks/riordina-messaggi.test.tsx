@@ -171,6 +171,27 @@ test('un messaggio lungo che inizia con la frase della chat di coordinamento pas
   expect('text' in r && r.text).toBe(testo)
 })
 
+test('il primo messaggio di una chat aperta da un’altra (riga Background, senza origine) passa', async ($, on) => {
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  const testo = `Background (from the session that started this one):\nUn incarico affidato.\n\nTask:\n${LONG}`
+  const r = await $.prompt.submit({ text: testo, wait: false } as never)
+  expect('text' in r && r.text).toBe(testo)
+})
+
+test('un messaggio lungo della persona si ferma ancora, anche se cita la riga Background a metà', async ($, on) => {
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  const r = await $.prompt.submit(
+    typed(`Ti spiego il problema. Background (from the session that started this one): ${LONG}`),
+  )
+  expect('drop' in r).toBe(true)
+})
+
+test('un messaggio lungo senza origine e senza inizi speciali si ferma ancora', async ($, on) => {
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  const r = await $.prompt.submit({ text: LONG, wait: false } as never)
+  expect('drop' in r).toBe(true)
+})
+
 test('un messaggio lungo della persona si ferma ancora, anche se cita la frase a metà', async ($, on) => {
   on('prompt.submit', (_, e) => ({ text: e.text }))
   const r = await $.prompt.submit(typed(`Ho letto l'Incarico della Regia e penso che ${LONG}`))

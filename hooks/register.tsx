@@ -43,11 +43,17 @@ const MODEL = 'sonnet'
 // e iniziano con <system-reminder>. I messaggi di un'altra chat arrivano come peer
 // (già lasciati passare). La frase "Incarico della Regia" in testa è quella con cui una
 // chat che coordina le altre apre i suoi incarichi: è una riserva, se l'origine si perde.
+// Quando una chat ne apre un'altra senza passarle la conversazione (contesto "fresh"), il
+// primo messaggio della chat nuova arriva senza origine e l'app lo fa iniziare con la riga
+// "Background (from the session that started this one):", prima del testo dell'incarico.
+// Quella riga la scrive l'app, non una persona: basta guardare l'inizio, così un messaggio
+// lungo scritto a mano viene ancora trattenuto.
 const INIZI_NON_PERSONA = [
   '<system-reminder>',
   '<cross-session-message',
   '<side-sessions-event',
   'Incarico della Regia',
+  'Background (from the session that started this one)',
 ]
 
 export function nonScrittoDallaPersona(text: string): boolean {
